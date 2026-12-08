@@ -1,4 +1,4 @@
-const CACHE_NAME = 'car-trip-pwa-v10-home-without-last-card';
+const CACHE_NAME = 'car-trip-pwa-v11-reliable-gps';
 const ASSETS = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 
 function compactHtml(html){
@@ -9,8 +9,8 @@ function compactHtml(html){
   .side>.panel:first-child{height:100%!important}
 @media(max-width:760px){
   .app{padding:6px!important;height:calc(100dvh - var(--navH))!important}
-  .grid{grid-template-rows:.64fr 1.36fr!important;gap:6px!important}
-  .hero{border-radius:22px!important;padding:9px!important;min-height:0!important}
+  .page.active{overflow:auto!important}.grid{height:auto!important;min-height:100%;grid-template-rows:auto minmax(min-content,1fr)!important;gap:6px!important}
+  .hero{border-radius:22px!important;padding:9px!important;min-height:0!important;grid-template-rows:auto auto auto!important;gap:8px}
   .logo{width:36px!important;height:36px!important;font-size:21px!important;border-radius:13px!important}
   h1{font-size:17px!important}.caption{font-size:10px!important}.pill{padding:5px 8px!important;font-size:10px!important}
   .speedRing{width:min(22dvh,158px)!important;height:min(22dvh,158px)!important}
@@ -27,7 +27,7 @@ function compactHtml(html){
   #finishBtn{display:block!important}
 }
 @media(max-height:720px){
-  .speedRing{width:min(19dvh,140px)!important;height:min(19dvh,140px)!important}
+  .speedRing{width:min(17dvh,140px)!important;height:min(17dvh,140px)!important}
   .hero{padding:7px!important}.panel{padding:7px!important}.timer{font-size:23px!important}
 }
 </style>`;
