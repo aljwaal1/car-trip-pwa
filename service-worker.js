@@ -1,5 +1,5 @@
 const PREFIX='car-trip-pwa-';
-const CACHE=PREFIX+'v12-safe-backups-a11y-dec16';
+const CACHE=PREFIX+'v12-safe-backups-a11y-dec16-mobile2';
 const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
