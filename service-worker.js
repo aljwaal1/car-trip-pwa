@@ -1,5 +1,5 @@
 const PREFIX='car-trip-pwa-';
-const CACHE=PREFIX+'v14-history-dec17';
+const CACHE=PREFIX+'v15-trip-lifecycle-dec18';
 const ASSETS=['./trip-insights.js','./history-insights.js','./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
