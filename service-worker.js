@@ -1,6 +1,6 @@
 const PREFIX='car-trip-pwa-';
-const CACHE=PREFIX+'v12-safe-backups-a11y-dec16-mobile2';
-const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
+const CACHE=PREFIX+'v13-fuel-csv-dec17';
+const ASSETS=['./trip-insights.js','./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   for(const name of await caches.keys())if(name.startsWith(PREFIX)&&name!==CACHE)await caches.delete(name);
