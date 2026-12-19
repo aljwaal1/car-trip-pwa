@@ -92,7 +92,69 @@ function pauseActiveTrip(background=false){
 }
 function pause(){if(!running||finishing)return;if(paused)resumeTrip();else pauseActiveTrip()}
 async function finish(){if(!running||finishing)return;const minutes=Math.max(1,Math.round(elapsed()/60000)),km=+(distanceM/1000).toFixed(2),avg=+avgSpeed().toFixed(1),movAvg=+movingAvgSpeed().toFixed(1),max=+maxSpeedKmh.toFixed(0);if(km<0.05&&!confirm('المسافة قليلة جداً. هل تريد حفظ الرحلة؟'))return;finishing=true;const original=state;try{await addTrip({id:draftId,date:key(),time:timeNow(),minutes,seconds:Math.round(elapsed()/1000),km,type:hasGpsFix?'gps':'time',maxSpeed:max,avgSpeed:avg,movingAvg:movAvg,movingMinutes:Math.round(movingMs/60000),accuracy:hasGpsFix&&lastAccuracy?Math.round(lastAccuracy):null,notes:hasGpsFix?'رحلة سيارة GPS':'رحلة بالوقت فقط؛ لم تتوفر إشارة GPS صالحة للقياس'});toast('تم إنهاء وحفظ الرحلة ✅');reset(false);show('history')}catch(e){state=original;toast('تعذر الحفظ. ما زالت الرحلة مفتوحة؛ حاول مرة أخرى.')}finally{finishing=false}}function reset(ask=true){if(ask&&finishing)return;if(ask&&running&&!confirm('هل تريد تصفير الرحلة الحالية بدون حفظ؟'))return;running=false;paused=false;draftId=null;try{localStorage.removeItem(DRAFT_KEY)}catch(e){}$('draftStatus').hidden=true;elapsedBeforePause=0;distanceM=0;lastPoint=null;lastFixTime=0;currentSpeedKmh=0;maxSpeedKmh=0;movingMs=0;speedSum=0;speedCount=0;lastAccuracy=null;gpsWarmupUntil=0;gpsStableFixes=0;clearInterval(timerInt);timerInt=null;stopGps();disableWakeLock('إبقاء الشاشة: جاهز عند بدء الرحلة','off');$('startBtn').disabled=false;$('pauseBtn').disabled=true;$('finishBtn').disabled=true;$('pauseBtn').textContent='إيقاف مؤقت';$('gpsStatus').textContent='GPS جاهز';update()}function tick(){clearInterval(timerInt);timerInt=setInterval(()=>{update();storeDraft()},1000);storeDraft(true);update()}
-function gps(){if(!navigator.geolocation){$('gpsStatus').textContent='الموقع غير مدعوم في هذا المتصفح';return}stopGps();const epoch=watchEpoch;watchId=navigator.geolocation.watchPosition(p=>{const c=p.coords,pt={latitude:c.latitude,longitude:c.longitude,accuracy:c.accuracy},t=p.timestamp,now=Date.now(),q=gpsQuality(c.accuracy);if(!running||paused||epoch!==watchEpoch)return;if(!Number.isFinite(t)||Math.abs(now-t)>MAX_FIX_AGE||(lastFixTime&&t<=lastFixTime)||!Number.isFinite(c.accuracy)||c.accuracy<=0||!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180)return;lastAccuracy=c.accuracy;if(!q.ok){currentSpeedKmh=0;gpsStableFixes=0;lastPoint=null;lastFixTime=0;$('gpsStatus').textContent=q.text;update();return}if(now<gpsWarmupUntil){currentSpeedKmh=0;lastPoint=pt;lastFixTime=t;gpsStableFixes++;$('gpsStatus').textContent=`تهيئة GPS ${Math.max(1,Math.ceil((gpsWarmupUntil-now)/1000))}ث — لا يتم احتساب السرعة الآن`;update();return}if(!lastPoint||!lastFixTime||t-lastFixTime>MAX_FIX_AGE||gpsStableFixes<2){currentSpeedKmh=0;lastPoint=pt;lastFixTime=t;gpsStableFixes++;$('gpsStatus').textContent='GPS مستقر — يبدأ الحساب من القراءة التالية';update();return}const d=dist(lastPoint,pt),dt=Math.max(.5,(t-lastFixTime)/1000),calcSpeed=(d/dt)*3.6,hasDeviceSpeed=c.speed!==null&&c.speed!==undefined&&c.speed>=0,deviceSpeed=hasDeviceSpeed?c.speed*3.6:calcSpeed,idle=+state.settings.idleSpeed||3,plausible=Number.isFinite(deviceSpeed)&&Number.isFinite(calcSpeed)&&deviceSpeed>=0&&deviceSpeed<=GPS_MAX_KMH&&calcSpeed<=GPS_MAX_KMH&&d<=Math.max(80,dt*75);if(plausible){hasGpsFix=true;currentSpeedKmh=deviceSpeed<idle?0:deviceSpeed;if(deviceSpeed>=idle&&d>=Math.max(1,hasDeviceSpeed?1:Math.min(25,(lastPoint.accuracy+c.accuracy)*0.45))){distanceM+=d;movingMs+=dt*1000;maxSpeedKmh=Math.max(maxSpeedKmh,currentSpeedKmh);speedSum+=currentSpeedKmh;speedCount++;storeDraft(true)}$('gpsStatus').textContent=q.text}else{currentSpeedKmh=0;lastPoint=null;lastFixTime=0;gpsStableFixes=0;$('gpsStatus').textContent='تم تجاهل قراءة GPS غير مستقرة';update();return}lastPoint=pt;lastFixTime=t;gpsStableFixes++;update()},()=>{if(!running||paused||epoch!==watchEpoch)return;lastPoint=null;lastFixTime=0;currentSpeedKmh=0;gpsStableFixes=0;update();$('gpsStatus').textContent='تعذر تشغيل الموقع — تأكد من السماح للموقع من المتصفح';toast('اسمح للموقع حتى يعمل عداد الرحلة')},{enableHighAccuracy:true,maximumAge:0,timeout:12000})}function stopGps(){watchEpoch++;if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}}function setWakeStatus(message,type='off'){const el=$('screenLockStatus');el.textContent=message;el.className='notice '+(type==='ok'?'ok':type==='warn'?'warn':type==='bad'?'bad':'ok')}function enableWakeLock(showToast=false){
+function gps(){
+  if(!navigator.geolocation){$('gpsStatus').textContent='الموقع غير مدعوم في هذا المتصفح';return}
+  stopGps();const epoch=watchEpoch;
+  let lastObservedTime=0,rejected=null;
+  function anchor(point,time){
+    lastPoint=point;lastFixTime=time;rejected=null;
+  }
+  function segment(from,fromTime,to,toTime,speed){
+    const meters=dist(from,to),seconds=Math.max(.5,(toTime-fromTime)/1000);
+    const calculated=meters*3.6/seconds;
+    const measured=Number.isFinite(speed)&&speed>=0;
+    const kmh=measured?speed*3.6:calculated;
+    return {meters,seconds,measured,kmh,ok:Number.isFinite(calculated)&&kmh>=0&&kmh<=GPS_MAX_KMH&&calculated<=GPS_MAX_KMH&&meters<=Math.max(80,seconds*75)};
+  }
+  watchId=navigator.geolocation.watchPosition(p=>{
+    if(!running||paused||epoch!==watchEpoch)return;
+    const c=p.coords,t=p.timestamp,now=Date.now();
+    if(!Number.isFinite(t)||Math.abs(now-t)>MAX_FIX_AGE||t<=lastObservedTime||
+       !Number.isFinite(c.accuracy)||c.accuracy<=0||!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude)||
+       Math.abs(c.latitude)>90||Math.abs(c.longitude)>180)return;
+    lastObservedTime=t;lastAccuracy=c.accuracy;
+    const point={latitude:c.latitude,longitude:c.longitude,accuracy:c.accuracy};
+    const quality=gpsQuality(c.accuracy);
+    if(!quality.ok){
+      currentSpeedKmh=0;gpsStableFixes=0;anchor(null,0);$('gpsStatus').textContent=quality.text;update();return
+    }
+    if(now<gpsWarmupUntil){
+      currentSpeedKmh=0;anchor(point,t);gpsStableFixes++;
+      $('gpsStatus').textContent='تهيئة GPS '+Math.max(1,Math.ceil((gpsWarmupUntil-now)/1000))+'ث — لا يتم احتساب السرعة الآن';update();return
+    }
+    if(!lastPoint||!lastFixTime||t-lastFixTime>MAX_FIX_AGE||gpsStableFixes<2){
+      currentSpeedKmh=0;anchor(point,t);gpsStableFixes++;
+      $('gpsStatus').textContent='GPS مستقر — يبدأ الحساب من القراءة التالية';update();return
+    }
+    const m=segment(lastPoint,lastFixTime,point,t,c.speed);
+    if(!m.ok){
+      currentSpeedKmh=0;
+      // A lone jump never replaces a trusted anchor. Two plausible consecutive
+      // fixes in the new area can reanchor without billing the unknown gap.
+      if(rejected&&t-rejected.time<=MAX_FIX_AGE&&segment(rejected.point,rejected.time,point,t,c.speed).ok){
+        anchor(point,t);
+        $('gpsStatus').textContent='استقر GPS مجددًا؛ لم تُحتسب مسافة انقطاع الإشارة.';
+      }else{
+        rejected={point,time:t};
+        $('gpsStatus').textContent='تم تجاهل قراءة GPS غير مستقرة';
+      }
+      update();return
+    }
+    const idle=+state.settings.idleSpeed||3;
+    hasGpsFix=true;currentSpeedKmh=m.kmh<idle?0:m.kmh;
+    if(m.kmh>=idle&&m.meters>=Math.max(1,m.measured?1:Math.min(25,(lastPoint.accuracy+c.accuracy)*.45))){
+      distanceM+=m.meters;movingMs+=m.seconds*1000;maxSpeedKmh=Math.max(maxSpeedKmh,currentSpeedKmh);
+      speedSum+=currentSpeedKmh;speedCount++;storeDraft(true);
+    }
+    $('gpsStatus').textContent=quality.text;anchor(point,t);gpsStableFixes++;update();
+  },()=>{
+    if(!running||paused||epoch!==watchEpoch)return;
+    anchor(null,0);currentSpeedKmh=0;gpsStableFixes=0;update();
+    $('gpsStatus').textContent='تعذر تشغيل الموقع — تأكد من السماح للموقع من المتصفح';
+    toast('اسمح للموقع حتى يعمل عداد الرحلة');
+  },{enableHighAccuracy:true,maximumAge:0,timeout:12000});
+}
+function stopGps(){watchEpoch++;if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}}function setWakeStatus(message,type='off'){const el=$('screenLockStatus');el.textContent=message;el.className='notice '+(type==='ok'?'ok':type==='warn'?'warn':type==='bad'?'bad':'ok')}function enableWakeLock(showToast=false){
   if(!running||paused||document.visibilityState==='hidden')return Promise.resolve(false);
   if(wakeLock)return Promise.resolve(true);
   if(wakePending)return wakePending.promise;

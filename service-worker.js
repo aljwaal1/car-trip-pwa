@@ -1,5 +1,5 @@
 const PREFIX='car-trip-pwa-';
-const CACHE=PREFIX+'v15-trip-lifecycle-dec18-foundation-v1';
+const CACHE=PREFIX+'v16-trip-fix-resilience-dec19';
 const ASSETS=["./explapp-base.v1.css", './trip-insights.js','./history-insights.js','./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
