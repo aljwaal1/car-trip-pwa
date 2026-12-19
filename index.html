@@ -51,7 +51,14 @@
 <div id="historyDates" class="row" hidden><div class="field"><label for="historyFrom">من تاريخ</label><input id="historyFrom" type="date"></div>
 <div class="field"><label for="historyTo">إلى تاريخ</label><input id="historyTo" type="date"></div></div>
 <p id="historySelection" role="status" class="small"></p></div><div class="cards"><div class="stat"><div class="label">عدد الرحلات</div><div class="value" id="totalTrips">0</div><div class="unit">رحلة</div></div><div class="stat"><div class="label">إجمالي المسافة</div><div class="value" id="totalKm">0.00</div><div class="unit">كم</div></div><div class="stat good"><div class="label">أعلى سرعة</div><div class="value" id="bestMax">0</div><div class="unit">كم/س</div></div><div class="stat"><div class="label">أطول رحلة</div><div class="value" id="longestTrip">0.00</div><div class="unit">كم</div></div><div class="stat"><div class="label">إجمالي المدة</div><div class="value" id="historyMinutes">0</div><div class="unit">دقيقة</div></div></div><div class="insightBox"><h3>تقدير وقود الرحلات المعروضة</h3><p class="small">التقدير يعتمد على الرحلات التي تطابق الفترة والمصدر، وليس قياسًا للاستهلاك الفعلي.</p><div class="row"><div class="field"><label for="fuelRate">الاستهلاك (لتر لكل 100 كم)</label><input id="fuelRate" type="number" step="any" min="0.01" max="100" inputmode="decimal"></div><div class="field"><label for="fuelPrice">سعر اللتر بعملتك</label><input id="fuelPrice" type="number" step="any" min="0.001" inputmode="decimal"></div></div><p id="fuelEstimate" role="status" class="small"></p></div><button id="exportCsv" class="light" type="button">تنزيل الرحلات المعروضة CSV</button></div><div class="panel historyList" id="historyList"></div></div></section>
-<section id="manual" class="page"><div class="panel" style="height:100%"><div class="sectionTitle"><h2>إضافة رحلة يدوية</h2><span class="small">لو نسيت تشغيل GPS</span></div><div class="row"><div class="field"><label>المدة بالدقائق</label><input id="manualMinutes" type="number" min="1" placeholder="45"></div><div class="field"><label>المسافة كم</label><input id="manualKm" type="number" step="0.01" min="0" placeholder="28.5"></div></div><div class="row"><div class="field"><label>أعلى سرعة كم/س</label><input id="manualMax" type="number" step="1" min="0" placeholder="90"></div><div class="field"><label>متوسط السرعة كم/س</label><input id="manualAvg" type="number" step="1" min="0" placeholder="55"></div></div><div class="field"><label>ملاحظة اختيارية</label><textarea id="manualNotes" placeholder="مثلاً: رحلة من البيت إلى العمل"></textarea></div><button id="saveManual">حفظ الرحلة</button></div></section>
+<section id="manual" class="page"><form id="manualForm" novalidate class="panel" style="height:100%">
+<div class="sectionTitle"><h2>إضافة رحلة يدوية</h2></div>
+<p class="small">سجّل رحلة سابقة دون تشغيل الموقع. نحتسب متوسط السرعة من المسافة والمدة.</p>
+<div class="field"><label for="manualDate">تاريخ الرحلة</label><input id="manualDate" type="date" required></div>
+<div class="row"><div class="field"><label for="manualMinutes">المدة بالدقائق</label><input id="manualMinutes" type="number" step="1" min="1" max="1440" inputmode="numeric" placeholder="45" required></div><div class="field"><label for="manualKm">المسافة (كم)</label><input id="manualKm" type="number" step="0.01" min="0" inputmode="decimal" placeholder="28.5" required></div></div>
+<output id="manualEstimate" class="notice" aria-live="polite" for="manualMinutes manualKm" style="display:block">المتوسط التقديري: —</output>
+<details class="insightBox"><summary style="padding:12px 0">تفاصيل اختيارية</summary><div class="field"><label for="manualMax">أعلى سرعة (كم/س)</label><input id="manualMax" type="number" min="0" max="300" step="1" inputmode="numeric"></div><div class="field"><label for="manualNotes">ملاحظة</label><textarea id="manualNotes" maxlength="160" placeholder="مثلاً: رحلة من البيت إلى العمل"></textarea></div></details>
+<p id="manualError" class="notice warn" role="alert" hidden></p><button id="saveManual" type="submit">حفظ الرحلة</button></form></section>
 <section id="settings" class="page"><div class="panel" style="height:100%"><div class="sectionTitle"><h2>الإعدادات</h2><span class="small">تبقى محفوظة على الجهاز</span></div><div class="row"><div class="field"><label>حد السرعة للتنبيه البصري</label><input id="speedLimit" type="number" min="20" max="220" step="5"></div><div class="field"><label>سرعة اعتبار السيارة متحركة</label><input id="idleSpeed" type="number" min="1" max="15" step="1"></div></div><div class="field"><label>أقصى دقة GPS مقبولة بالمتر</label><input id="accuracyMax" type="number" min="20" max="200" step="5"></div><button id="saveSettings">حفظ الإعدادات</button><div class="sep"></div><div class="notice">تم تحسين الحفظ: LocalStorage + IndexedDB. إذا كنت على iPhone افتح من Safari ثم أضف إلى الشاشة الرئيسية.</div><div class="actions"><button id="exportData" class="light">تصدير نسخة</button><button id="importBtn" class="light">استيراد نسخة</button></div><input id="importFile" type="file" accept="application/json" style="display:none"></div></section>
 </div>
 <nav class="tabs explapp-bottom-bar" aria-label="أقسام التطبيق"><button class="tab active" aria-current="page" data-tab="home">الرئيسية</button><button class="tab" data-tab="history">السجل</button><button class="tab" data-tab="manual">يدوي</button><button class="tab" data-tab="settings">الإعدادات</button></nav>
@@ -193,7 +200,53 @@ document.addEventListener('visibilitychange',()=>{
   else if(running&&!paused)void enableWakeLock(false);
 });
 window.addEventListener('pagehide',()=>{pauseActiveTrip(true);storeDraft(true)});
-async function addTrip(trip){const next=normalize({...state,trips:[trip,...state.trips.filter(t=>t.id!==trip.id)].slice(0,500),updatedAt:Date.now()});const local=localSet(next),db=await idbSet(next);if(!local&&!db)throw Error('Storage unavailable');state=next;renderAll()}async function manual(){const minutes=+$('manualMinutes').value,km=+($('manualKm').value||0),max=+($('manualMax').value||0),avg=+($('manualAvg').value||0);if(!minutes||minutes<1){toast('أدخل مدة صحيحة');return}await addTrip({id:Date.now(),date:key(),time:timeNow(),minutes,seconds:minutes*60,km:+km.toFixed(2),type:'manual',maxSpeed:Math.round(max),avgSpeed:Math.round(avg),movingAvg:Math.round(avg),movingMinutes:minutes,accuracy:null,notes:$('manualNotes').value.trim()||'رحلة يدوية'});['manualMinutes','manualKm','manualMax','manualAvg','manualNotes'].forEach(id=>$(id).value='');toast('تم حفظ الرحلة ✅');show('history')}function renderLast(){const s=(state.trips||[])[0];if(!s){$('lastTripDate').textContent='لا يوجد بعد';$('lastDistance').textContent='0.00';$('lastMax').textContent='0';$('lastAvg').textContent='0';$('lastDuration').textContent='0';return}$('lastTripDate').textContent=`${s.date} • ${s.time}`;$('lastDistance').textContent=nf(s.km,2);$('lastMax').textContent=nf(s.maxSpeed,0);$('lastAvg').textContent=nf(s.avgSpeed,0);$('lastDuration').textContent=nf(s.minutes,0)}const tripSource=type=>type==='manual'?'يدوي':type==='time'?'وقت فقط':'GPS';
+async function addTrip(trip){const next=normalize({...state,trips:[trip,...state.trips.filter(t=>t.id!==trip.id)].slice(0,500),updatedAt:Date.now()});const local=localSet(next),db=await idbSet(next);if(!local&&!db)throw Error('Storage unavailable');state=next;renderAll()}
+function manualToday(){return TripHistory.range('7').to}
+function manualValues(fields,today){
+  const {date,minutes:rawMinutes,km:rawKm,max:rawMax}=fields;
+  if(!TripHistory.validDate(date)||date>today)return {field:'manualDate',error:'اختر تاريخ اليوم أو تاريخًا سابقًا.'};
+  const minutes=Number(rawMinutes),distance=Number(rawKm),enteredMax=Number(rawMax);
+  if(!Number.isInteger(minutes)||minutes<1||minutes>1440)return {field:'manualMinutes',error:'أدخل مدة بين 1 و1440 دقيقة كاملة.'};
+  if(rawKm.trim()===''||!Number.isFinite(distance)||distance<0)return {field:'manualKm',error:'أدخل مسافة غير سالبة، أو 0 إن لم تقطع مسافة.'};
+  const km=Math.round(distance*100)/100,avg=Math.round(km*60/minutes);
+  if(!Number.isFinite(avg)||avg>300)return {field:'manualKm',error:'المسافة والمدة تعطيان متوسطًا أعلى من 300 كم/س. راجع الإدخال.'};
+  if(rawMax!==''&&(!Number.isInteger(enteredMax)||enteredMax<avg||enteredMax>300))
+    return {field:'manualMax',error:'أعلى سرعة يجب أن تكون بين '+avg+' و300 كم/س (أو اتركها فارغة).'};
+  return {date,minutes,km,avg,max:rawMax===''?0:enteredMax};
+}
+function updateManualEstimate(){
+  const minutes=Number($('manualMinutes').value), distance=$('manualKm').value, km=Number(distance);
+  const valid=minutes>0&&distance!==''&&Number.isFinite(km)&&km>=0;
+  $('manualEstimate').textContent='المتوسط التقديري: '+(valid?Math.round(Math.round(km*100)/100*60/minutes)+' كم/س':'—');
+}
+function resetManualError(){
+  $('manualError').textContent='';$('manualError').hidden=true;
+  for(const id of ['manualDate','manualMinutes','manualKm','manualMax'])$(id).removeAttribute('aria-invalid');
+}
+function manualError(message,field){
+  $('manualError').textContent=message;$('manualError').hidden=false;
+  if(field){const el=$(field);if(el.closest('details'))el.closest('details').open=true;el.setAttribute('aria-invalid','true');el.focus()}
+}
+let manualSaving=false;
+async function manual(event){
+  event.preventDefault();
+  if(manualSaving)return;
+  resetManualError();
+  if(running){manualError('أنه الرحلة الحالية قبل حفظ رحلة يدوية.');return}
+  const data=manualValues({date:$('manualDate').value,minutes:$('manualMinutes').value,km:$('manualKm').value,max:$('manualMax').value},manualToday());
+  if(data.error){manualError(data.error,data.field);return}
+  const {date,minutes,km,max,avg}=data;
+  const notes=$('manualNotes').value.trim()||'رحلة يدوية';
+  manualSaving=true;$('saveManual').disabled=true;$('manualForm').setAttribute('aria-busy','true');
+  try{
+    await addTrip({id:Math.max(Date.now(),...state.trips.map(t=>Number(t.id)||0))+1,date,time:timeNow(),minutes,seconds:minutes*60,km,type:'manual',maxSpeed:max,avgSpeed:avg,movingAvg:0,movingMinutes:0,accuracy:null,notes});
+    $('manualForm').reset();$('manualDate').value=manualToday();updateManualEstimate();
+    $('historyPeriod').value='all';$('historySource').value='all';
+    toast('تم حفظ الرحلة');show('history');
+  }catch(_){manualError('تعذر حفظ الرحلة. لم يُمسح الإدخال؛ أعد المحاولة بعد التحقق من مساحة الجهاز.')}
+  finally{manualSaving=false;$('saveManual').disabled=false;$('manualForm').removeAttribute('aria-busy')}
+}
+function renderLast(){const s=(state.trips||[])[0];if(!s){$('lastTripDate').textContent='لا يوجد بعد';$('lastDistance').textContent='0.00';$('lastMax').textContent='0';$('lastAvg').textContent='0';$('lastDuration').textContent='0';return}$('lastTripDate').textContent=`${s.date} • ${s.time}`;$('lastDistance').textContent=nf(s.km,2);$('lastMax').textContent=nf(s.maxSpeed,0);$('lastAvg').textContent=nf(s.avgSpeed,0);$('lastDuration').textContent=nf(s.minutes,0)}const tripSource=type=>type==='manual'?'يدوي':type==='time'?'وقت فقط':'GPS';
 function historySelection(){
  const period=$('historyPeriod').value,source=$('historySource').value;
  let {from,to}=TripHistory.range(period);
@@ -237,7 +290,7 @@ function importData(file){
     state=next;renderAll();toast('أُضيفت '+added+' رحلة دون حذف السجل الحالي.');
   }catch(e){toast('تعذر الاستيراد: تحقق من الملف والسعة المتاحة (500 رحلة).')}};r.readAsText(file)
 }function show(id){document.querySelectorAll('.page').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('active',t.dataset.tab===id);if(t.dataset.tab===id)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});$(id).classList.add('active');renderAll();update()}function renderAll(){loadForm();renderLast();renderHistory()}
-for(const id of ['historyPeriod','historySource','historyFrom','historyTo'])$(id).onchange=renderHistory;$('fuelRate').oninput=$('fuelPrice').oninput=renderFuel;$('exportCsv').onclick=exportTripCsv;$('startBtn').onclick=start;$('pauseBtn').onclick=pause;$('finishBtn').onclick=finish;$('resetBtn').onclick=()=>reset(true);$('saveManual').onclick=manual;$('saveSettings').onclick=saveSettings;$('exportData').onclick=exportData;$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=e=>e.target.files[0]&&importData(e.target.files[0]);$('clearHistory').onclick=async()=>{if(confirm('مسح كل سجل الرحلات؟')){state.trips=[];await save();renderAll()}};document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>show(t.dataset.tab));if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').then(r=>r.update()).catch(()=>{}));loadAll();
+for(const id of ['historyPeriod','historySource','historyFrom','historyTo'])$(id).onchange=renderHistory;$('fuelRate').oninput=$('fuelPrice').oninput=renderFuel;$('exportCsv').onclick=exportTripCsv;$('startBtn').onclick=start;$('pauseBtn').onclick=pause;$('finishBtn').onclick=finish;$('resetBtn').onclick=()=>reset(true);$('manualDate').value=manualToday();$('manualDate').max=manualToday();$('manualForm').onsubmit=manual;$('manualForm').oninput=()=>{resetManualError();updateManualEstimate()};$('saveSettings').onclick=saveSettings;$('exportData').onclick=exportData;$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=e=>e.target.files[0]&&importData(e.target.files[0]);$('clearHistory').onclick=async()=>{if(confirm('مسح كل سجل الرحلات؟')){state.trips=[];await save();renderAll()}};document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>show(t.dataset.tab));if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').then(r=>r.update()).catch(()=>{}));loadAll();
 </script>
 </body>
 </html>
